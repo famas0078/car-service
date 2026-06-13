@@ -1,0 +1,72 @@
+services:
+  frontend:
+    build:
+      context: ./apps/frontend
+      target: dev
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_DEV_API_PROXY_TARGET: http://api-gateway:3000
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./apps/frontend:/app
+      - /app/node_modules
+    depends_on:
+      - api-gateway
+
+  api-gateway:
+    build:
+      context: ./apps/api-gateway
+      target: dev
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      AUTH_SERVICE_URL: http://auth-service:3001
+      CATALOG_SERVICE_URL: http://catalog-service:3002
+      APPOINTMENT_SERVICE_URL: http://appointment-service:3003
+      CHOKIDAR_USEPOLLING: "true"
+    command: npm run start:dev
+    volumes:
+      - ./apps/api-gateway:/app
+      - /app/node_modules
+    depends_on:
+      - auth-service
+      - catalog-service
+      - appointment-service
+
+  auth-service:
+    build:
+      context: ./apps/auth-service
+      target: dev
+    environment:
+      PORT: 3001
+      CHOKIDAR_USEPOLLING: "true"
+    command: npm run start:dev
+    volumes:
+      - ./apps/auth-service:/app
+      - /app/node_modules
+
+  catalog-service:
+    build:
+      context: ./apps/catalog-service
+      target: dev
+    environment:
+      PORT: 3002
+      CHOKIDAR_USEPOLLING: "true"
+    command: npm run start:dev
+    volumes:
+      - ./apps/catalog-service:/app
+      - /app/node_modules
+
+  appointment-service:
+    build:
+      context: ./apps/appointment-service
+      target: dev
+    environment:
+      PORT: 3003
+      CHOKIDAR_USEPOLLING: "true"
+    command: npm run start:dev
+    volumes:
+      - ./apps/appointment-service:/app
+      - /app/node_modules
